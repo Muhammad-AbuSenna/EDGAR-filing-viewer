@@ -1,0 +1,15 @@
+# Dependencies — reinstalled inside the image by npm ci
+node_modules/
+
+# Local Chrome library workaround — not needed in Docker (system Chromium is used)
+chrome-libs/
+
+# Version control and editor files
+.git/
+.gitignore
+.claude/
+
+# Development files
+*.md
+Dockerfile
+.dockerignore
