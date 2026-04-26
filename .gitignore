@@ -1,2 +1,9 @@
 node_modules/
 chrome-libs/
+.DS_Store
+*.log
+.env
+.idea/
+.vscode/
+dist/
+build/
