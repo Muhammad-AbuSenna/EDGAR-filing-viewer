@@ -1,9 +1,9 @@
-const express    = require('express');
-const https      = require('https');
-const path       = require('path');
-const puppeteer  = require('puppeteer');
+const express = require('express');
+const https = require('https');
+const path = require('path');
+const puppeteer = require('puppeteer');
 
-const app  = express();
+const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ── SEC proxy ─────────────────────────────────────────────────────────────────
@@ -20,9 +20,13 @@ app.get('/proxy', (req, res) => {
   try { parsed = new URL(target); } catch { return res.status(400).send('Invalid URL'); }
 
   const upstream = https.get(
-    { hostname: parsed.hostname, path: parsed.pathname + parsed.search,
-      headers: { 'User-Agent': 'EDGAR Filing Viewer app@example.com',
-                 'Accept': req.headers['accept'] || '*/*' } },
+    {
+      hostname: parsed.hostname, path: parsed.pathname + parsed.search,
+      headers: {
+        'User-Agent': 'EDGAR Filing Viewer app@example.com',
+        'Accept': req.headers['accept'] || '*/*'
+      }
+    },
     (proxyRes) => {
       res.status(proxyRes.statusCode);
       res.setHeader('Access-Control-Allow-Origin', '*');
@@ -49,8 +53,13 @@ async function getBrowser() {
         '--disable-gpu',
         '--no-zygote',             // saves memory by not using a zygote process
         '--disable-extensions',    // ensures no extra overhead from extensions
-        '--disable-crash-reporter',// fixes chrome_crashpad_handler error on Railway
+        '--disable-crash-reporter',
+        '--disable-features=Crashpad',
       ],
+      env: {
+        ...process.env,
+        XDG_CONFIG_HOME: '/tmp' // Provides a writable directory for crashpad
+      }
     };
 
     if (process.env.PUPPETEER_EXECUTABLE_PATH) {
@@ -88,9 +97,9 @@ app.get('/api/pdf', async (req, res) => {
     return res.send(cached);
   }
 
-  const cikInt   = parseInt(cik);
+  const cikInt = parseInt(cik);
   const accClean = accession.replace(/-/g, '');
-  const url      = `https://www.sec.gov/Archives/edgar/data/${cikInt}/${accClean}/${doc}`;
+  const url = `https://www.sec.gov/Archives/edgar/data/${cikInt}/${accClean}/${doc}`;
 
   let page;
   try {
@@ -106,9 +115,9 @@ app.get('/api/pdf', async (req, res) => {
     await page.goto(url, { waitUntil: 'networkidle2', timeout: 45_000 });
 
     const pdfBuffer = await page.pdf({
-      format         : 'A4',
+      format: 'A4',
       printBackground: false,           // text-only, no backgrounds → small files
-      margin         : { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' },
+      margin: { top: '15mm', right: '15mm', bottom: '15mm', left: '15mm' },
     });
 
     _pdfCache.set(cacheKey, pdfBuffer);
