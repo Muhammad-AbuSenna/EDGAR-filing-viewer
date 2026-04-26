@@ -48,8 +48,8 @@ async function getBrowser() {
         '--disable-dev-shm-usage', // prevents /dev/shm exhaustion in containers
         '--disable-gpu',
         '--no-zygote',             // saves memory by not using a zygote process
-        '--single-process',        // runs everything in one process (uses much less RAM)
         '--disable-extensions',    // ensures no extra overhead from extensions
+        '--disable-crash-reporter',// fixes chrome_crashpad_handler error on Railway
       ],
     };
 
